@@ -2,6 +2,7 @@ import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 
+import workoutRoutes from './routes/workoutRoutes';
 const app: Application = express();
 
 // Global Middlewares
@@ -13,8 +14,8 @@ app.use(helmet());       // Adds security headers
 app.get('/health', (req: Request, res: Response) => {
     res.status(200).json({ status: 'success', message: 'API is running' });
 });
-
 // We will mount the Auth routes here later
 // app.use('/api/auth', authRoutes);
 
+app.use('/api/workouts', workoutRoutes);
 export default app;
