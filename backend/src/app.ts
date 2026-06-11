@@ -1,7 +1,7 @@
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-
+import authRoutes from './routes/authRoutes'
 const app: Application = express();
 
 // Global Middlewares
@@ -16,5 +16,7 @@ app.get('/health', (req: Request, res: Response) => {
 
 // We will mount the Auth routes here later
 // app.use('/api/auth', authRoutes);
+app.use('/api/auth',authRoutes);
+
 
 export default app;
