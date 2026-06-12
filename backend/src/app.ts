@@ -2,9 +2,10 @@ import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import workoutRoutes from './routes/workoutRoutes';
-import authRoutes from './routes/authRoutes'
+import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
-import socialRoutes from './routes/socialRoutes'
+import socialRoutes from './routes/socialRoutes';
+import challengeRoutes from './routes/challengeRoutes';
 
 const app: Application = express();
 
@@ -23,4 +24,5 @@ app.use('/api/users', userRoutes);
 
 app.use('/api/workouts', workoutRoutes);
 app.use('/api/social', socialRoutes);
+app.use('/api/challenges', challengeRoutes);
 export default app;
