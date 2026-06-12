@@ -3,21 +3,22 @@ import cors from 'cors';
 import helmet from 'helmet';
 import workoutRoutes from './routes/workoutRoutes';
 import authRoutes from './routes/authRoutes'
+import userRoutes from './routes/userRoutes';
+
 const app: Application = express();
 
-// Global Middlewares
-app.use(express.json()); // Parses incoming JSON payloads
-app.use(cors());         // Enables Cross-Origin Resource Sharing
-app.use(helmet());       // Adds security headers
+
+app.use(express.json());
+app.use(cors());
+app.use(helmet());
 
 // Health Check Route
 app.get('/health', (req: Request, res: Response) => {
     res.status(200).json({ status: 'success', message: 'API is running' });
 });
-// We will mount the Auth routes here later
-// app.use('/api/auth', authRoutes);
-app.use('/api/auth',authRoutes);
 
+app.use('/api/auth',authRoutes);
+app.use('/api/users', userRoutes);
 
 app.use('/api/workouts', workoutRoutes);
 export default app;
