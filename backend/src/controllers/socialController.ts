@@ -1,7 +1,14 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { successRes, errorRes } from '../utils/response';
-import { checkExistingFriendship, insertFriendRequest, updateFriendshipStatus, getAcceptedFriends , getFriendActivityFeed, insertReaction, insertComment, insertFeedPost } from '../models/socialModel';
+import { checkExistingFriendship, insertFriendRequest, updateFriendshipStatus, getAcceptedFriends , getFriendActivityFeed, insertReaction, insertComment, insertFeedPost, getFeedPostAuthor } from '../models/socialModel';
+import { dispatchNotification } from '../services/notificationService';
+import pool from '../config/db';
+
+const getUserName = async (userId: string): Promise<string> => {
+    const r = await pool.query<{ name: string }>(`SELECT name FROM users WHERE id = $1;`, [userId]);
+    return r.rows[0]?.name ?? 'A user';
+};
 
 export const sendFriendRequest = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
@@ -25,6 +32,16 @@ export const sendFriendRequest = async (req: AuthRequest, res: Response): Promis
         }
 
         const request = await insertFriendRequest(requesterId, receiver_id);
+
+        const requesterName = await getUserName(requesterId);
+        await dispatchNotification({
+            userId: receiver_id,
+            type: 'FRIEND_REQUEST',
+            title: 'New friend request',
+            body: `${requesterName} wants to connect with you.`,
+            data: { friendship_id: request.id, requester_id: requesterId },
+        });
+
         successRes(res, 201, { request }, 'Friend request sent successfully');
     } catch (error) {
         console.error('Send Friend Request Error:', error);
@@ -51,12 +68,22 @@ export const updateFriendStatus = async (req: AuthRequest, res: Response): Promi
             return;
         }
 
-        // TypeScript is now 100% happy with these three variables
         const updated = await updateFriendshipStatus(requesterId, receiverId, status);
         
         if (!updated) {
             errorRes(res, 404, 'Pending friend request not found');
             return;
+        }
+
+        if (status === 'ACCEPTED') {
+            const receiverName = await getUserName(receiverId);
+            await dispatchNotification({
+                userId: requesterId,
+                type: 'FRIEND_ACCEPTED',
+                title: 'Friend request accepted',
+                body: `${receiverName} accepted your friend request.`,
+                data: { friendship_id: updated.id, friend_id: receiverId },
+            });
         }
 
         successRes(res, 200, { friendship: updated }, `Friend request ${status.toLowerCase()}`);
@@ -114,13 +141,21 @@ export const addReaction = async (req: AuthRequest, res: Response): Promise<void
         }
 
         const reaction = await insertReaction(feedId, userId, type);
+
+        const authorId = await getFeedPostAuthor(feedId);
+        if (authorId && authorId !== userId) {
+            const reactorName = await getUserName(userId);
+            await dispatchNotification({
+                userId: authorId,
+                type: 'SOCIAL_REACTION',
+                title: 'New reaction on your post',
+                body: `${reactorName} reacted ${type} on your post.`,
+                data: { feed_id: feedId, reactor_id: userId, reaction_type: type },
+            });
+        }
+
         successRes(res, 201, { reaction }, 'Reaction added');
     } catch (error: any) {
-        // Catch duplicate composite key error from feed_reactions table
-        if (error.code === '23505') {
-            errorRes(res, 409, 'You have already reacted to this post');
-            return;
-        }
         console.error('Add Reaction Error:', error);
         errorRes(res, 500, 'Internal server error');
     }
@@ -140,6 +175,20 @@ export const addComment = async (req: AuthRequest, res: Response): Promise<void>
         }
 
         const comment = await insertComment(feedId, userId, body);
+
+        const authorId = await getFeedPostAuthor(feedId);
+        if (authorId && authorId !== userId) {
+            const commenterName = await getUserName(userId);
+            const preview = body.length > 80 ? `${body.slice(0, 77)}...` : body;
+            await dispatchNotification({
+                userId: authorId,
+                type: 'SOCIAL_REACTION',
+                title: 'New comment on your post',
+                body: `${commenterName}: ${preview}`,
+                data: { feed_id: feedId, commenter_id: userId, comment_id: comment.id },
+            });
+        }
+
         successRes(res, 201, { comment }, 'Comment added');
     } catch (error) {
         console.error('Add Comment Error:', error);

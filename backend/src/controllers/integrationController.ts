@@ -1,8 +1,10 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { successRes, errorRes } from '../utils/response';
-import { insertDeviceRecord, deleteDeviceRecord } from '../models/integrationModel';
+import { insertDeviceRecord } from '../models/integrationModel';
 import pool from '../config/db';
+import { evaluateUserAchievements } from '../services/achievementService';
+import { checkGoalProgress } from '../services/goalService';
 
 export const getProviders = async (req: AuthRequest, res: Response): Promise<void> => {
     // This defines the fake wearable integrations your app supports
@@ -97,6 +99,13 @@ export const forceSimulateHourlyData = async (req: AuthRequest, res: Response): 
         await pool.query(upsertDailyQuery, [
             userId, stepsInHour, distanceMeters, Math.round(totalCalories), activeMinutes, hrAvg, spo2Avg
         ]);
+
+        evaluateUserAchievements(userId).catch((e) =>
+            console.error('[simulateHourly] achievement eval failed:', e),
+        );
+        checkGoalProgress(userId).catch((e) =>
+            console.error('[simulateHourly] goal check failed:', e),
+        );
 
         successRes(res, 201, { telemetry: hourlyResult.rows[0] }, 'Successfully generated and aggregated 1 hour of mock data');
     } catch (error) {

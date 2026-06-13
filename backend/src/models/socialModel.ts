@@ -78,31 +78,44 @@ export const getFriendActivityFeed = async (userId: string, limit: number = 10, 
 export const insertReaction = async (feedId: string, userId: string, reactionType: string) => {
     const client = await pool.connect();
     try {
-        await client.query('BEGIN'); // Start transaction
+        await client.query('BEGIN');
 
-        // 1. Insert the reaction
+        // Upsert: if user already reacted, switch the reaction type instead of failing
         const insertQuery = `
             INSERT INTO feed_reactions (feed_id, user_id, type)
-            VALUES ($1, $2, $3) RETURNING *;
+            VALUES ($1, $2, $3)
+            ON CONFLICT (feed_id, user_id) DO UPDATE SET type = EXCLUDED.type
+            RETURNING *, (xmax = 0) AS inserted;
         `;
         const reactionResult = await client.query(insertQuery, [feedId, userId, reactionType]);
+        const row = reactionResult.rows[0];
+        const wasInsert = row?.inserted === true;
 
-        // 2. Increment the reactions_count on the main feed table
-        const updateQuery = `
-            UPDATE activity_feed 
-            SET reactions_count = reactions_count + 1 
-            WHERE id = $1;
-        `;
-        await client.query(updateQuery, [feedId]);
+        if (wasInsert) {
+            const updateQuery = `
+                UPDATE activity_feed 
+                SET reactions_count = reactions_count + 1 
+                WHERE id = $1;
+            `;
+            await client.query(updateQuery, [feedId]);
+        }
 
-        await client.query('COMMIT'); // Save both actions
-        return reactionResult.rows[0];
+        await client.query('COMMIT');
+        return row;
     } catch (error) {
-        await client.query('ROLLBACK'); // Undo if anything fails
+        await client.query('ROLLBACK');
         throw error;
     } finally {
         client.release();
     }
+};
+
+export const getFeedPostAuthor = async (feedId: string): Promise<string | null> => {
+    const result = await pool.query<{ user_id: string }>(
+        `SELECT user_id FROM activity_feed WHERE id = $1;`,
+        [feedId],
+    );
+    return result.rows[0]?.user_id ?? null;
 };
 
 export const insertComment = async (feedId: string, userId: string, body: string) => {

@@ -2,6 +2,8 @@ import { Response } from 'express';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { successRes, errorRes } from '../utils/response';
 import { insertWeightLog, insertWaterLog, insertSleepSession, getDailyAggregates, getTrendsData } from '../models/healthModel';
+import { getUserProfileById } from '../models/userModel';
+import { calculateHeartRateZones } from '../utils/calculations';
 
 export const logWeight = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
@@ -86,6 +88,40 @@ export const getDashboardMetrics = async (req: AuthRequest, res: Response): Prom
     } catch (error) {
         console.error('Dashboard Fetch Error:', error);
         errorRes(res, 500, 'Failed to fetch dashboard data');
+    }
+};
+
+export const getHrZones = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const userId = req.user!.id as string;
+        const profile = await getUserProfileById(userId);
+        if (!profile) {
+            errorRes(res, 404, 'Profile not found. Complete onboarding first.');
+            return;
+        }
+
+        let maxHr = profile.max_hr;
+        if (!maxHr) {
+            if (!profile.dob) {
+                errorRes(res, 400, 'Provide max_hr in your profile or set DOB to estimate it.');
+                return;
+            }
+            const ageYears = Math.floor(
+                (Date.now() - new Date(profile.dob).getTime()) / (1000 * 60 * 60 * 24 * 365.25),
+            );
+            maxHr = 220 - ageYears;
+        }
+
+        const zones = calculateHeartRateZones(maxHr);
+        successRes(
+            res,
+            200,
+            { max_hr: maxHr, resting_hr: profile.resting_hr ?? null, zones },
+            'Heart rate zones computed',
+        );
+    } catch (error) {
+        console.error('HR Zones Error:', error);
+        errorRes(res, 500, 'Failed to compute HR zones');
     }
 };
 

@@ -2,6 +2,8 @@ import { Response } from 'express';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { successRes, errorRes } from '../utils/response';
 import { insertChallenge, insertParticipantAndLeaderboard, getLeaderboardEntries } from '../models/challengeModel';
+import { dispatchNotification } from '../services/notificationService';
+import pool from '../config/db';
 
 export const createChallenge = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
@@ -38,6 +40,24 @@ export const joinChallenge = async (req: AuthRequest, res: Response): Promise<vo
         const challengeId = req.params.id as string;
 
         const participant = await insertParticipantAndLeaderboard(challengeId, userId);
+
+        const meta = await pool.query<{ creator_id: string; title: string; user_name: string }>(
+            `SELECT c.creator_id, c.title, u.name AS user_name
+             FROM challenges c, users u
+             WHERE c.id = $1 AND u.id = $2;`,
+            [challengeId, userId],
+        );
+        const row = meta.rows[0];
+        if (row && row.creator_id && row.creator_id !== userId) {
+            await dispatchNotification({
+                userId: row.creator_id,
+                type: 'CHALLENGE_UPDATE',
+                title: 'New challenge participant',
+                body: `${row.user_name} joined your challenge "${row.title}".`,
+                data: { challenge_id: challengeId, participant_id: userId },
+            });
+        }
+
         successRes(res, 201, { participant }, 'Successfully joined the challenge');
     } catch (error: any) {
         // Postgres error code for violating a UNIQUE constraint (Primary Key on participants table)

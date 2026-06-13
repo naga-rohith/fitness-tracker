@@ -66,3 +66,36 @@ export interface UserProfileDTO {
     profile_image?: string;
     profile_visibility?: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 }
+
+// ==========================================
+// 4. PHASE-2 / PHASE-3 ENTITIES
+// ==========================================
+
+export type NotificationType =
+    | 'CHALLENGE_INVITE'
+    | 'CHALLENGE_UPDATE'
+    | 'FRIEND_REQUEST'
+    | 'FRIEND_ACCEPTED'
+    | 'ACHIEVEMENT_EARNED'
+    | 'GOAL_REACHED'
+    | 'WORKOUT_REMINDER'
+    | 'SOCIAL_REACTION'
+    | 'SYSTEM';
+
+export type GoalType = 'STEPS' | 'DISTANCE' | 'CALORIES' | 'ACTIVE_MIN' | 'WORKOUTS';
+export type GoalPeriod = 'DAILY' | 'WEEKLY' | 'MONTHLY';
+
+export type CriteriaType =
+    | 'TOTAL_STEPS'
+    | 'TOTAL_DISTANCE_M'
+    | 'TOTAL_CALORIES'
+    | 'WORKOUT_COUNT'
+    | 'STREAK_DAYS'
+    | 'FRIEND_COUNT'
+    | 'CHALLENGES_JOINED'
+    | 'WATER_DAYS';
+
+export type MealType = 'BREAKFAST' | 'LUNCH' | 'DINNER' | 'SNACK';
+
+export type ConnectionType = 'TRAINER' | 'PROVIDER';
+export type ConnectionStatus = 'PENDING' | 'ACTIVE' | 'REVOKED';
