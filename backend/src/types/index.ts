@@ -54,3 +54,15 @@ export interface TokenPayload {
     id: string;
     role: 'USER' | 'TRAINER' | 'PROVIDER' | 'ADMIN';
 }
+
+export interface UserProfileDTO {
+    dob?: string;
+    sex?: 'MALE' | 'FEMALE' | 'OTHER' | 'PREFER_NOT_TO_SAY';
+    height_cm?: number;
+    weight_kg?: number;
+    resting_hr?: number;
+    max_hr?: number;
+    timezone?: string;
+    profile_image?: string;
+    profile_visibility?: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
+}
