@@ -1,0 +1,321 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Brand tokens — constant across every theme/palette. Exposed as CSS
+   * variables so that Recharts (and any other inline-style consumer) can write
+   * `hsl(var(--brand-coral))` directly. Tailwind classes still use the literal
+   * tokens via `tailwind.config.ts` for tree-shaking; both stay in sync. */
+  :root {
+    --brand-orange: 15 100% 64%;
+    --brand-mint: 142 71% 58%;
+    --brand-lavender: 252 95% 76%;
+    --brand-coral: 10 100% 76%;
+    --brand-indigo: 238 38% 16%;
+    --brand-yellow: 42 100% 55%;
+    --brand-red: 0 84% 60%;
+  }
+
+  /* ===========================================================
+   * Sunrise Energy — DEFAULT palette · LIGHT mode
+   * Cream bg · Charcoal text · Sunrise Orange primary · Mint success
+   * ========================================================= */
+  :root,
+  [data-palette='default'][data-mode='light'] {
+    --background: 36 100% 97%; /* Cream      #FFF8F0 */
+    --foreground: 240 6% 10%; /* Charcoal   #18181B */
+
+    --card: 0 0% 100%; /* White surface */
+    --card-foreground: 240 6% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
+
+    --primary: 15 100% 64%; /* Sunrise Orange #FF7849 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 238 38% 16%; /* Midnight Indigo #1A1B3A */
+    --secondary-foreground: 36 100% 97%;
+
+    --muted: 36 30% 92%;
+    --muted-foreground: 240 4% 46%;
+
+    --accent: 10 100% 76%; /* Coral Pink #FF9F87 */
+    --accent-foreground: 240 6% 10%;
+
+    --success: 142 71% 45%; /* Mint, slightly darker for AA contrast on text */
+    --success-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%; /* Red #EF4444 */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 36 20% 88%;
+    --input: 36 20% 88%;
+    --ring: 15 100% 64%;
+
+    --sidebar: 240 6% 10%; /* Dark sidebar even in light mode for contrast */
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-accent: 240 6% 18%;
+    --sidebar-border: 240 6% 18%;
+
+    --radius: 0.75rem; /* 12px — matches the rounded cards in mockups */
+  }
+
+  /* ===========================================================
+   * Sunrise Energy — DEFAULT palette · DARK mode
+   * Deep slate bg · Soft white text · Orange/mint/lavender POP
+   * ========================================================= */
+  [data-mode='dark'],
+  [data-palette='default'][data-mode='dark'] {
+    --background: 240 11% 6%; /* Deep slate #0E0E12 */
+    --foreground: 0 0% 98%;
+
+    --card: 240 8% 12%; /* Elevated dark #1E1E24 */
+    --card-foreground: 0 0% 98%;
+
+    --popover: 240 8% 12%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 15 100% 64%; /* Sunrise Orange — glows on dark */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 6% 18%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 240 6% 16%;
+    --muted-foreground: 240 5% 65%;
+
+    --accent: 10 100% 76%; /* Coral */
+    --accent-foreground: 240 6% 10%;
+
+    --success: 142 71% 58%;
+    --success-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 6% 18%;
+    --input: 240 6% 18%;
+    --ring: 15 100% 64%;
+
+    --sidebar: 240 11% 4%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-accent: 240 8% 12%;
+    --sidebar-border: 240 6% 18%;
+  }
+
+  /* ===========================================================
+   * FOREST palette · light + dark
+   * Calm + grounded — leaf green primary, amber accent
+   * ========================================================= */
+  [data-palette='forest'][data-mode='light'] {
+    --background: 80 30% 97%;
+    --foreground: 145 30% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 145 30% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 145 30% 12%;
+    --primary: 142 70% 35%; /* Deep leaf green */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 145 30% 18%;
+    --secondary-foreground: 80 30% 97%;
+    --muted: 80 20% 92%;
+    --muted-foreground: 145 10% 40%;
+    --accent: 38 92% 50%; /* Amber */
+    --accent-foreground: 145 30% 12%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 145 15% 88%;
+    --input: 145 15% 88%;
+    --ring: 142 70% 35%;
+    --sidebar: 145 30% 8%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-accent: 145 30% 14%;
+    --sidebar-border: 145 25% 14%;
+  }
+  [data-palette='forest'][data-mode='dark'] {
+    --background: 145 25% 5%;
+    --foreground: 0 0% 98%;
+    --card: 145 22% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 145 22% 10%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 142 71% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 145 20% 16%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 145 18% 14%;
+    --muted-foreground: 145 10% 65%;
+    --accent: 38 92% 60%;
+    --accent-foreground: 145 30% 12%;
+    --success: 142 71% 58%;
+    --success-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 145 18% 16%;
+    --input: 145 18% 16%;
+    --ring: 142 71% 45%;
+    --sidebar: 145 25% 3%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-accent: 145 22% 10%;
+    --sidebar-border: 145 18% 16%;
+  }
+
+  /* ===========================================================
+   * OCEAN palette · light + dark
+   * Cool + focused — cyan primary, teal accent
+   * ========================================================= */
+  [data-palette='ocean'][data-mode='light'] {
+    --background: 200 50% 97%;
+    --foreground: 215 40% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 40% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 40% 12%;
+    --primary: 199 90% 45%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 50% 18%;
+    --secondary-foreground: 200 50% 97%;
+    --muted: 200 30% 92%;
+    --muted-foreground: 215 15% 40%;
+    --accent: 174 72% 42%;
+    --accent-foreground: 0 0% 100%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 25% 88%;
+    --input: 215 25% 88%;
+    --ring: 199 90% 45%;
+    --sidebar: 215 40% 8%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-accent: 215 35% 14%;
+    --sidebar-border: 215 30% 14%;
+  }
+  [data-palette='ocean'][data-mode='dark'] {
+    --background: 215 40% 5%;
+    --foreground: 0 0% 98%;
+    --card: 215 35% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 215 35% 11%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 199 90% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 25% 18%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 215 22% 16%;
+    --muted-foreground: 215 15% 65%;
+    --accent: 174 72% 50%;
+    --accent-foreground: 0 0% 100%;
+    --success: 142 71% 58%;
+    --success-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 215 22% 18%;
+    --input: 215 22% 18%;
+    --ring: 199 90% 55%;
+    --sidebar: 215 40% 3%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-accent: 215 35% 11%;
+    --sidebar-border: 215 22% 18%;
+  }
+
+  /* ===========================================================
+   * SUNSET palette · light + dark
+   * Bold + vibrant — hot pink primary, gold accent
+   * ========================================================= */
+  [data-palette='sunset'][data-mode='light'] {
+    --background: 25 80% 97%;
+    --foreground: 320 30% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 320 30% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 320 30% 12%;
+    --primary: 330 85% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 320 40% 18%;
+    --secondary-foreground: 25 80% 97%;
+    --muted: 25 40% 92%;
+    --muted-foreground: 320 10% 40%;
+    --accent: 42 100% 55%;
+    --accent-foreground: 320 30% 12%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 25 30% 88%;
+    --input: 25 30% 88%;
+    --ring: 330 85% 55%;
+    --sidebar: 320 30% 8%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-accent: 320 30% 14%;
+    --sidebar-border: 320 25% 14%;
+  }
+  [data-palette='sunset'][data-mode='dark'] {
+    --background: 320 30% 5%;
+    --foreground: 0 0% 98%;
+    --card: 320 25% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 320 25% 11%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 330 90% 62%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 320 20% 18%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 320 18% 16%;
+    --muted-foreground: 320 10% 65%;
+    --accent: 42 100% 60%;
+    --accent-foreground: 320 30% 12%;
+    --success: 142 71% 58%;
+    --success-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 320 18% 18%;
+    --input: 320 18% 18%;
+    --ring: 330 90% 62%;
+    --sidebar: 320 30% 3%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-accent: 320 25% 11%;
+    --sidebar-border: 320 18% 18%;
+  }
+
+  /* Base resets + font smoothing */
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-primary/30 text-foreground;
+  }
+
+  /* Focus ring */
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  /* Reduce-motion: nuke transitions */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
