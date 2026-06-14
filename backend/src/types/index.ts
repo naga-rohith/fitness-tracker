@@ -63,7 +63,9 @@ export interface UserProfileDTO {
     resting_hr?: number;
     max_hr?: number;
     timezone?: string;
-    profile_image?: string;
+    // `null` explicitly clears the photo (used by the "Remove photo" flow);
+    // `undefined` leaves it as-is on partial updates.
+    profile_image?: string | null;
     profile_visibility?: 'PUBLIC' | 'FRIENDS' | 'PRIVATE';
 }
 

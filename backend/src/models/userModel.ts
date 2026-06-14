@@ -18,9 +18,9 @@ export const getUserProfileById = async (userId: string) => {
 
 export const updateUserProfile = async (userId: string, data: UserProfileDTO) => {
     // UPSERT: Insert the profile. If it already exists, update it.
-    const query = `
+    const upsertQuery = `
         INSERT INTO user_profiles (
-            user_id, dob, sex, height_cm, weight_kg, 
+            user_id, dob, sex, height_cm, weight_kg,
             resting_hr, max_hr, timezone, profile_image, profile_visibility
         )
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
@@ -34,18 +34,22 @@ export const updateUserProfile = async (userId: string, data: UserProfileDTO) =>
             timezone = COALESCE(EXCLUDED.timezone, 'Asia/Kolkata'),
             profile_image = EXCLUDED.profile_image,
             profile_visibility = COALESCE(EXCLUDED.profile_visibility, 'PUBLIC'),
-            updated_at = NOW()
-        RETURNING *;
+            updated_at = NOW();
     `;
-    
+
     const values = [
         userId, data.dob, data.sex, data.height_cm, data.weight_kg,
-        data.resting_hr, data.max_hr, data.timezone || 'Asia/Kolkata', 
+        data.resting_hr, data.max_hr, data.timezone || 'Asia/Kolkata',
         data.profile_image, data.profile_visibility || 'PUBLIC'
     ];
 
-    const result = await pool.query(query, values);
-    return result.rows[0];
+    await pool.query(upsertQuery, values);
+
+    // Re-fetch the joined profile so callers get the full shape (name, email,
+    // role, created_at — all of which live on `users`, not `user_profiles`).
+    // Without this, the response is missing those fields and any client that
+    // mirrors it into its auth store will blow away the user's identity.
+    return getUserProfileById(userId);
 };
 
 export const softDeleteUser = async (userId: string) => {

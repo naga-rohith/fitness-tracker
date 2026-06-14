@@ -16,10 +16,18 @@ import {
     listMyProfessionals,
     addFeedback,
     listFeedback,
+    dashboardSummary,
 } from '../controllers/trainerController';
 
 const router = Router();
 router.use(verifyToken);
+
+// Sprint 2 — role-aware dashboard widget for trainer / provider / admin
+router.get(
+    '/dashboard-summary',
+    requireRole(['TRAINER', 'PROVIDER', 'ADMIN']),
+    dashboardSummary,
+);
 
 router.post('/connections/request', validateBody(requestConnectionBodySchema), requestConnection);
 router.patch(

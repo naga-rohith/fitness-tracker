@@ -126,6 +126,73 @@ export const insertFeedback = async (
     return result.rows[0]!;
 };
 
+/* ============================================================================
+ * Sprint 2 — Dashboard summary for trainer / provider dashboards
+ * ========================================================================== */
+
+export interface TrainerDashboardSummary {
+    active_clients: number;
+    pending_requests: number;
+    awaiting_feedback: number;
+    recent_clients: Array<{
+        id: string;
+        name: string;
+        last_activity_at: string | null;
+    }>;
+}
+
+export const getTrainerDashboardSummary = async (
+    professionalId: string,
+): Promise<TrainerDashboardSummary> => {
+    // ---- Counts in a single round-trip --------------------------------------
+    const countsSql = `
+        SELECT
+            (SELECT COUNT(*)::int FROM professional_connections
+                WHERE professional_id = $1 AND status = 'ACTIVE') AS active_clients,
+            (SELECT COUNT(*)::int FROM professional_connections
+                WHERE professional_id = $1 AND status = 'PENDING') AS pending_requests,
+            (SELECT COUNT(*)::int FROM professional_connections pc
+                WHERE pc.professional_id = $1
+                  AND pc.status = 'ACTIVE'
+                  AND NOT EXISTS (
+                    SELECT 1 FROM feedback_notes fn
+                    WHERE fn.user_id = pc.client_id
+                      AND fn.author_id = $1
+                      AND fn.created_at > NOW() - INTERVAL '14 days'
+                  )
+            ) AS awaiting_feedback;
+    `;
+    const counts = await pool.query<{
+        active_clients: number;
+        pending_requests: number;
+        awaiting_feedback: number;
+    }>(countsSql, [professionalId]);
+
+    // ---- Top 5 most-recently-active clients --------------------------------
+    const recentSql = `
+        SELECT u.id, u.name, MAX(a.started_at) AS last_activity_at
+        FROM professional_connections pc
+        JOIN users u ON u.id = pc.client_id
+        LEFT JOIN activities a ON a.user_id = u.id
+        WHERE pc.professional_id = $1 AND pc.status = 'ACTIVE'
+        GROUP BY u.id, u.name
+        ORDER BY MAX(a.started_at) DESC NULLS LAST
+        LIMIT 5;
+    `;
+    const recent = await pool.query<{
+        id: string;
+        name: string;
+        last_activity_at: string | null;
+    }>(recentSql, [professionalId]);
+
+    return {
+        active_clients: counts.rows[0]?.active_clients ?? 0,
+        pending_requests: counts.rows[0]?.pending_requests ?? 0,
+        awaiting_feedback: counts.rows[0]?.awaiting_feedback ?? 0,
+        recent_clients: recent.rows,
+    };
+};
+
 export const getFeedbackForUser = async (
     userId: string,
     referenceId?: string,
