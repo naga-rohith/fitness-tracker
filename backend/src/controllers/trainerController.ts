@@ -10,6 +10,7 @@ import {
     isActiveConnection,
     insertFeedback,
     getFeedbackForUser,
+    getTrainerDashboardSummary,
     ConnectionType,
     ConnectionStatus,
 } from '../models/trainerModel';
@@ -157,6 +158,22 @@ export const addFeedback = async (req: AuthRequest, res: Response): Promise<void
     } catch (error) {
         console.error('Add Feedback Error:', error);
         errorRes(res, 500, 'Failed to add feedback');
+    }
+};
+
+/**
+ * GET /api/trainer/dashboard-summary
+ * Counts + recent clients for the logged-in TRAINER / PROVIDER / ADMIN.
+ * Used by the dashboard's role-aware "Your clients" block.
+ */
+export const dashboardSummary = async (req: AuthRequest, res: Response): Promise<void> => {
+    try {
+        const professionalId = req.user!.id as string;
+        const summary = await getTrainerDashboardSummary(professionalId);
+        successRes(res, 200, summary, 'Trainer dashboard summary fetched');
+    } catch (error) {
+        console.error('Trainer Dashboard Summary Error:', error);
+        errorRes(res, 500, 'Failed to fetch trainer dashboard summary');
     }
 };
 

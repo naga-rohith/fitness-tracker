@@ -119,14 +119,21 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
 export const uploadProfileImage = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
         const userId = req.user!.id;
-        const { profile_image } = req.body; 
+        const { profile_image } = req.body as { profile_image?: string | null };
 
-        if (!profile_image) {
-            errorRes(res, 400, 'Profile image data is required');
-            return;
-        }
+        // `null` / `''` / missing  →  user wants to REMOVE their photo.
+        // Any other value must be either an http(s) URL or a base64 data URI.
+        const isClearing =
+            profile_image === null ||
+            profile_image === undefined ||
+            (typeof profile_image === 'string' && profile_image.trim() === '');
 
-        if (!profile_image.startsWith('http') && !profile_image.startsWith('data:image')) {
+        if (
+            !isClearing &&
+            typeof profile_image === 'string' &&
+            !profile_image.startsWith('http') &&
+            !profile_image.startsWith('data:image')
+        ) {
             errorRes(res, 400, 'Invalid format. Must be a valid HTTP URL or a Base64 image string');
             return;
         }
@@ -148,15 +155,18 @@ export const uploadProfileImage = async (req: AuthRequest, res: Response): Promi
             max_hr: existingProfile.max_hr,
             timezone: existingProfile.timezone,
             profile_visibility: existingProfile.profile_visibility,
-            profile_image: profile_image // <-- Only the image is overwritten
+            profile_image: isClearing ? null : (profile_image as string),
         };
 
         // 3. Save to database
         const updatedProfile = await updateUserProfile(userId, mergedData);
 
-        successRes(res, 200, { 
-            profile: updatedProfile 
-        }, 'Profile image updated successfully');
+        successRes(
+            res,
+            200,
+            { profile: updatedProfile },
+            isClearing ? 'Profile image removed' : 'Profile image updated successfully',
+        );
 
     } catch (error) {
         console.error('Image Update Error:', error);

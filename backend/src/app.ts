@@ -15,6 +15,7 @@ import goalRoutes from './routes/goalRoutes';
 import achievementRoutes from './routes/achievementRoutes';
 import nutritionRoutes from './routes/nutritionRoutes';
 import trainerRoutes from './routes/trainerRoutes';
+import adminRoutes from './routes/adminRoutes';
 
 import { auditLog } from './middlewares/auditLogMiddleware';
 import { apiLimiter, authLimiter } from './middlewares/rateLimitMiddleware';
@@ -49,6 +50,7 @@ app.use('/api/goals', goalRoutes);
 app.use('/api/achievements', achievementRoutes);
 app.use('/api/nutrition', nutritionRoutes);
 app.use('/api/trainer', trainerRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
