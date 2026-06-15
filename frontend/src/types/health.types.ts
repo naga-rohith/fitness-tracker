@@ -89,6 +89,85 @@ export interface Activity {
     max_hr: number | null;
 }
 
+/* ============================================================================
+ * Sprint 3 — Health page response shapes
+ *
+ * One block per `GET /api/health/*` range endpoint. All date fields are plain
+ * `YYYY-MM-DD` strings (see `pg` DATE parser override in `backend/config/db`).
+ * ========================================================================== */
+
+export interface HealthRange {
+    from: string;
+    to: string;
+}
+
+export interface WeightEntry {
+    date: string;
+    weight_kg: number;
+    body_fat_pct: number | null;
+    source: string;
+    ts: string;
+}
+
+export interface WeightHistoryResponse {
+    range: HealthRange;
+    entries: WeightEntry[];
+}
+
+export interface WaterDayResponse {
+    date: string;
+    total_ml: number;
+    goal_ml: number;
+    glass_ml: number;
+    glasses_consumed: number;
+    goal_glasses: number;
+    percent_complete: number;
+}
+
+export interface WaterHistoryEntry {
+    date: string;
+    total_ml: number;
+    glasses: number;
+    percent: number;
+}
+
+export interface WaterHistoryResponse {
+    range: HealthRange;
+    goal_ml: number;
+    glass_ml: number;
+    goal_glasses: number;
+    entries: WaterHistoryEntry[];
+}
+
+export interface SleepSession {
+    date: string;
+    start_at: string;
+    end_at: string;
+    duration_min: number;
+    score: number | null;
+}
+
+export interface SleepHistoryResponse {
+    range: HealthRange;
+    sessions: SleepSession[];
+}
+
+export type HrGranularity = 'raw' | 'hour' | 'day';
+
+export interface HrPoint {
+    bucket: string;
+    hr_avg: number;
+    hr_max: number;
+    hr_min: number;
+    sample_count: number;
+}
+
+export interface HeartRateHistoryResponse {
+    range: HealthRange;
+    granularity: HrGranularity;
+    points: HrPoint[];
+}
+
 /* ----- Trainer + Admin dashboard summaries ------------------------------- */
 
 export interface TrainerDashboardSummary {

@@ -1,0 +1,68 @@
+/* Restyle react-calendar-heatmap with our design tokens so it matches
+ * the rest of the app in both light + dark mode. */
+
+.water-heatmap-wrapper {
+    width: 100%;
+}
+
+/* Make sure the SVG fills the wrapper so cells scale with the container */
+.water-heatmap-wrapper .react-calendar-heatmap {
+    width: 100%;
+    font-size: 10px;
+}
+
+.water-heatmap-wrapper .react-calendar-heatmap svg {
+    width: 100%;
+    height: auto;
+}
+
+/* Default mode (today / week / month) — chunky cells with breathing room.
+ * The library always renders 7 rows; controlling height via aspect ratio
+ * keeps the squares looking square regardless of container width. */
+.water-heatmap-wrapper.is-default .react-calendar-heatmap {
+    max-height: 220px;
+}
+
+/* Year mode — 53 weeks worth of cells. The cells naturally become smaller
+ * because of the column count, but we still want them taller than the
+ * default tiny size. The wrapper grows up to 260px tall. */
+.water-heatmap-wrapper.is-year .react-calendar-heatmap {
+    max-height: 260px;
+}
+
+.react-calendar-heatmap text {
+    fill: hsl(var(--muted-foreground));
+    font-size: 9px;
+}
+
+.react-calendar-heatmap rect {
+    rx: 2;
+    ry: 2;
+    /* Smooth color transitions when the user logs new water and a cell jumps tiers */
+    transition: fill 250ms ease;
+}
+
+/* Water UI uses its own blue palette regardless of the app's primary
+ * (which is sunrise orange) — keeps colors semantically tied to "water". */
+.react-calendar-heatmap .color-empty {
+    fill: hsl(var(--muted));
+}
+
+.react-calendar-heatmap .color-scale-1 {
+    fill: hsla(199, 89%, 48%, 0.25);
+}
+.react-calendar-heatmap .color-scale-2 {
+    fill: hsla(199, 89%, 48%, 0.45);
+}
+.react-calendar-heatmap .color-scale-3 {
+    fill: hsla(199, 89%, 48%, 0.7);
+}
+.react-calendar-heatmap .color-scale-4 {
+    fill: hsl(199, 89%, 48%);
+}
+
+/* A subtle hover lift on each cell so users feel like they can interact */
+.react-calendar-heatmap rect:hover {
+    stroke: hsl(var(--foreground) / 0.4);
+    stroke-width: 1.5;
+}

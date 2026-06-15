@@ -34,4 +34,19 @@ export const QUERY_KEYS = {
   achievementsCatalog: ['achievements', 'badges'] as const,
   trainerSummary: ['trainer', 'dashboard-summary'] as const,
   adminSummary: ['admin', 'dashboard-summary'] as const,
+
+  // Sprint 3 — Activities + Health detail
+  activityTypes: ['activities', 'types'] as const,
+  activityList: (filters: Record<string, unknown>) =>
+    ['activities', 'list', filters] as const,
+  activityDetail: (id: string) => ['activities', 'detail', id] as const,
+  weightHistory: (range: { from?: string; to?: string }) =>
+    ['health', 'weight', range] as const,
+  waterDay: (date: string) => ['health', 'water', date] as const,
+  waterHistory: (range: { from?: string; to?: string }) =>
+    ['health', 'water', 'history', range] as const,
+  sleepHistory: (range: { from?: string; to?: string }) =>
+    ['health', 'sleep', range] as const,
+  hrHistory: (params: { from?: string; to?: string; granularity?: string }) =>
+    ['health', 'heart-rate', params] as const,
 };

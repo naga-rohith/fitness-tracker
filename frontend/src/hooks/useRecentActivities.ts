@@ -7,7 +7,7 @@ export function useRecentActivities(page = 1, limit = 5) {
     const accessToken = useAuthStore((s) => s.accessToken);
     return useQuery({
         queryKey: QUERY_KEYS.activities(page),
-        queryFn: () => activitiesApi.list({ page, limit }),
+        queryFn: () => activitiesApi.recent(page, limit),
         enabled: Boolean(accessToken),
         staleTime: 30_000,
     });

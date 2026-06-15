@@ -1,9 +1,27 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middlewares/authMiddleware';
 import { successRes, errorRes } from '../utils/response';
-import { insertWeightLog, insertWaterLog, insertSleepSession, getDailyAggregates, getTrendsData } from '../models/healthModel';
+import {
+    insertWeightLog,
+    insertWaterLog,
+    insertSleepSession,
+    getDailyAggregates,
+    getTrendsData,
+    getWeightHistory,
+    getWaterForDate,
+    getWaterHistory,
+    getSleepHistory,
+    getHeartRateHistory,
+} from '../models/healthModel';
 import { getUserProfileById } from '../models/userModel';
 import { calculateHeartRateZones } from '../utils/calculations';
+import {
+    WeightRangeQuery,
+    WaterDayQuery,
+    WaterHistoryQuery,
+    SleepRangeQuery,
+    HeartRateRangeQuery,
+} from '../schemas/health.schema';
 
 export const logWeight = async (req: AuthRequest, res: Response): Promise<void> => {
     try {
@@ -122,6 +140,90 @@ export const getHrZones = async (req: AuthRequest, res: Response): Promise<void>
     } catch (error) {
         console.error('HR Zones Error:', error);
         errorRes(res, 500, 'Failed to compute HR zones');
+    }
+};
+
+/* ============================================================================
+ * Sprint 3 — Range readers used by the new Health page tabs.
+ *
+ * Queries are validated upstream by `validateQuery(...)` middleware, so we
+ * trust `req.query` here.
+ * ========================================================================== */
+
+export const getWeightRange = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+    try {
+        const { from, to } = req.query as unknown as WeightRangeQuery;
+        const data = await getWeightHistory(req.user!.id, from, to);
+        successRes(res, 200, data, 'Weight history fetched');
+    } catch (error) {
+        console.error('Weight Range Error:', error);
+        errorRes(res, 500, 'Failed to fetch weight history');
+    }
+};
+
+export const getWaterDay = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+    try {
+        const { date } = req.query as unknown as WaterDayQuery;
+        const target = date ?? new Date().toISOString().split('T')[0]!;
+        const data = await getWaterForDate(req.user!.id, target);
+        successRes(res, 200, data, 'Water intake fetched');
+    } catch (error) {
+        console.error('Water Day Error:', error);
+        errorRes(res, 500, 'Failed to fetch water intake');
+    }
+};
+
+export const getWaterRange = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+    try {
+        const { from, to } = req.query as unknown as WaterHistoryQuery;
+        const data = await getWaterHistory(req.user!.id, from, to);
+        successRes(res, 200, data, 'Water history fetched');
+    } catch (error) {
+        console.error('Water History Error:', error);
+        errorRes(res, 500, 'Failed to fetch water history');
+    }
+};
+
+export const getSleepRange = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+    try {
+        const { from, to } = req.query as unknown as SleepRangeQuery;
+        const data = await getSleepHistory(req.user!.id, from, to);
+        successRes(res, 200, data, 'Sleep history fetched');
+    } catch (error) {
+        console.error('Sleep Range Error:', error);
+        errorRes(res, 500, 'Failed to fetch sleep history');
+    }
+};
+
+export const getHeartRateRange = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+    try {
+        const { from, to, granularity } =
+            req.query as unknown as HeartRateRangeQuery;
+        const data = await getHeartRateHistory(
+            req.user!.id,
+            from,
+            to,
+            granularity,
+        );
+        successRes(res, 200, data, 'Heart rate history fetched');
+    } catch (error) {
+        console.error('Heart Rate Range Error:', error);
+        errorRes(res, 500, 'Failed to fetch heart rate history');
     }
 };
 

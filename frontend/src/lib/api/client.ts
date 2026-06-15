@@ -6,6 +6,7 @@ import axios, {
 } from 'axios';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/authStore';
+import { queryClient } from '@/lib/queryClient';
 import type { ApiResponse } from '@/types/api.types';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api';
@@ -24,6 +25,31 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   }
   return config;
 });
+
+/**
+ * Track if we've already shown the "rate limited" toast in the last 60s so
+ * the user doesn't get spammed with toasts during the storm. Window matches
+ * the backend's `apiLimiter` window (60s in `rateLimitMiddleware.ts`).
+ */
+let rateLimitedAt: number | null = null;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
+/**
+ * Hard-stop helper: nukes auth state, cancels every in-flight + queued query
+ * in the React Query cache, and clears the cache itself. Called when a refresh
+ * fails OR when we hit 429 storms — both indicate the only safe move is to
+ * stop hammering the server.
+ */
+function bailOut(message?: string) {
+  try {
+    queryClient.cancelQueries();
+    queryClient.clear();
+  } catch {
+    // ignore
+  }
+  useAuthStore.getState().clearSession();
+  if (message) toast.error(message);
+}
 
 // ----- Refresh-on-401 queue ---------------------------------------------
 let isRefreshing = false;
@@ -45,14 +71,30 @@ api.interceptors.response.use(
     };
     const status = error.response?.status;
 
-    // Hard log out on a refresh failure
     const isRefreshCall = originalRequest?.url?.includes('/auth/refresh');
 
+    /* ------------------------------------------------------------------
+     * 429 — circuit breaker.
+     *
+     * A storm means the page already fired a flood of parallel requests
+     * (usually because of a stale token), so the safest move is to cancel
+     * every in-flight query, clear the cache, and force a fresh login. We
+     * also toast ONCE so the user understands why.
+     * ----------------------------------------------------------------- */
+    if (status === 429) {
+      const now = Date.now();
+      if (!rateLimitedAt || now - rateLimitedAt > RATE_LIMIT_WINDOW_MS) {
+        rateLimitedAt = now;
+        bailOut('Too many requests — please log in again in a minute.');
+      }
+      return Promise.reject(error);
+    }
+
     if (status === 401 && originalRequest && !originalRequest._retry && !isRefreshCall) {
-      const { refreshToken, clearSession, setSession } = useAuthStore.getState();
+      const { refreshToken, setSession } = useAuthStore.getState();
 
       if (!refreshToken) {
-        clearSession();
+        bailOut();
         return Promise.reject(error);
       }
 
@@ -82,8 +124,10 @@ api.interceptors.response.use(
         originalRequest.headers!.Authorization = `Bearer ${payload.accessToken}`;
         return api(originalRequest);
       } catch (refreshErr) {
+        // Refresh failed — kill every in-flight query so they don't all
+        // bounce back through this branch and storm the server.
         onRefreshed(null);
-        clearSession();
+        bailOut('Your session expired — please log in again.');
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;

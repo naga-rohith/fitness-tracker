@@ -25,6 +25,12 @@ const DashboardPage = lazy(() => import('@/pages/app/DashboardPage'));
 const ProfilePage = lazy(() => import('@/pages/app/ProfilePage'));
 const SettingsPage = lazy(() => import('@/pages/app/SettingsPage'));
 
+// Sprint 3 — Activities + Health
+const ActivitiesPage = lazy(() => import('@/pages/app/ActivitiesPage'));
+const ActivityDetailPage = lazy(() => import('@/pages/app/ActivityDetailPage'));
+const RecordActivityPage = lazy(() => import('@/pages/app/RecordActivityPage'));
+const HealthPage = lazy(() => import('@/pages/app/HealthPage'));
+
 // System
 const NotFoundPage = lazy(() => import('@/pages/system/NotFoundPage'));
 const ForbiddenPage = lazy(() => import('@/pages/system/ForbiddenPage'));
@@ -72,6 +78,14 @@ export const router = createBrowserRouter([
               { path: ROUTES.dashboard, element: lazyWrap(<DashboardPage />) },
               { path: ROUTES.profile, element: lazyWrap(<ProfilePage />) },
               { path: ROUTES.settings, element: lazyWrap(<SettingsPage />) },
+
+              // Sprint 3 — Activities + Health.
+              // The static `record` segment must come before the dynamic
+              // `:id` so React Router doesn't capture "record" as an id.
+              { path: ROUTES.activityRecord, element: lazyWrap(<RecordActivityPage />) },
+              { path: ROUTES.activities, element: lazyWrap(<ActivitiesPage />) },
+              { path: '/app/activities/:id', element: lazyWrap(<ActivityDetailPage />) },
+              { path: ROUTES.health, element: lazyWrap(<HealthPage />) },
             ],
           },
         ],

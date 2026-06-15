@@ -42,7 +42,7 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
   {
     label: 'Activity',
     items: [
-      { label: 'Activities', to: ROUTES.activities, Icon: Footprints, badge: 'soon' },
+      { label: 'Activities', to: ROUTES.activities, Icon: Footprints },
       { label: 'Workouts', to: ROUTES.workouts, Icon: Dumbbell, badge: 'soon' },
       { label: 'Nutrition', to: ROUTES.nutrition, Icon: Utensils, badge: 'soon' },
     ],
@@ -52,7 +52,7 @@ export const SIDEBAR_SECTIONS: NavSection[] = [
     items: [
       { label: 'Goals', to: ROUTES.goals, Icon: Sparkles, badge: 'soon' },
       { label: 'Achievements', to: ROUTES.achievements, Icon: Award, badge: 'soon' },
-      { label: 'Health', to: ROUTES.health, Icon: HeartPulse, badge: 'soon' },
+      { label: 'Health', to: ROUTES.health, Icon: HeartPulse },
     ],
   },
   {
